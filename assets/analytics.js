@@ -198,4 +198,72 @@
       window.khdTrack('generate_lead', { lead_source: 'calendly' });   // so every existing lead report counts it
     }
   });
+
+  // ---- what a visitor actually does (Grafana: Funnels → "Khatib Designs · what visitors do") ----
+  // Every signal is its own event NAME, so the GA4 Data API can count it with no custom dimension.
+  // Email link-scanners load the page and leave: they never move a pointer, scroll, or stay
+  // visible for 30 s. So human_seen / read_30s / read_2m separate people from scanners.
+  //   human_seen   once per session: first pointer move, touch, key or wheel
+  //   read_30s     once per page: visible for 30 s (paused while the tab is hidden)
+  //   read_2m      once per page: visible for 2 min
+  //   scroll_50    once per page: half of a long page scrolled (GA's own `scroll` is 90 %)
+  //   saw_<part>   once per page: a home-page part was on screen for 1 s (practice, work, engage, close, …)
+  //   form_abandon the contact form was started and the page was left without sending it
+  var once = {};
+  function fire(name, p) { if (once[name]) return; once[name] = 1; window.khdTrack(name, p || {}); }
+
+  var human = false;
+  try { human = sessionStorage.getItem('khd_human') === '1'; } catch (e) { /* storage blocked */ }
+  function onHuman() {
+    if (human) return;
+    human = true;
+    try { sessionStorage.setItem('khd_human', '1'); } catch (e) { /* storage blocked */ }
+    fire('human_seen');
+    ['pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { removeEventListener(t, onHuman, true); });
+  }
+  if (!human) ['pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { addEventListener(t, onHuman, { capture: true, passive: true }); });
+
+  var shown = 0, since = document.visibilityState === 'visible' ? Date.now() : 0;
+  function visibleMs() { return shown + (since ? Date.now() - since : 0); }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { since = Date.now(); }
+    else if (since) { shown += Date.now() - since; since = 0; }
+  });
+  var clock = setInterval(function () {
+    var ms = visibleMs();
+    if (ms >= 30000) fire('read_30s');
+    if (ms >= 120000) { fire('read_2m'); clearInterval(clock); }
+  }, 5000);
+
+  addEventListener('scroll', function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > innerHeight * 0.5 && scrollY / h >= 0.5) fire('scroll_50');
+  }, { passive: true });
+
+  function watchParts() {
+    if (!('IntersectionObserver' in window)) return;
+    var timers = {};
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        var id = (en.target.getAttribute('aria-labelledby') || '').replace(/-h$/, '');
+        if (!/^[a-z]{1,20}$/.test(id) || id === 'hero') return;
+        if (en.isIntersecting) timers[id] = timers[id] || setTimeout(function () { fire('saw_' + id); io.unobserve(en.target); }, 1000);
+        else { clearTimeout(timers[id]); delete timers[id]; }
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll('main section[aria-labelledby]').forEach(function (s) { io.observe(s); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchParts); else watchParts();
+
+  // form_start / generate_lead come from site.js through khdTrack; watch them to spot a half-filled form.
+  var formState = '';
+  var track0 = window.khdTrack;
+  window.khdTrack = function (name, p) {
+    if (name === 'form_start' && !formState) formState = 'started';
+    if (name === 'generate_lead') formState = 'sent';
+    return track0(name, p);
+  };
+  addEventListener('pagehide', function () {
+    if (formState === 'started') { formState = 'left'; track0('form_abandon', { transport_type: 'beacon' }); }
+  });
 })();
