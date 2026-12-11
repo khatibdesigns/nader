@@ -74,6 +74,7 @@
       data._subject = (form.dataset.subject || "Website enquiry") + (data.name ? " · " + data.name : "");
       data.page = location.pathname;
       data._template = "table";
+      data._cc = "nader@khatibdesigns.com";
       fetch("https://formsubmit.co/ajax/studio@khatibdesigns.com", {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data)
       }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function () {
