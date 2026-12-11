@@ -384,8 +384,8 @@ def service_route(lang, slug, rel_html):
 
 # Chatbot articles sell Modax Flow, so their "More insights" cards must not send readers to KHD prices,
 # retired pages (11 Dec 2026: ai-agents-vs-chatbots-kuwait showed a KWD pricing card).
-# Such cards are dropped and replaced from WORLDWIDE_CARDS. The same rule chooses cards for new articles in
-# kwnas ~/jarvis-api/seo-retired.mjs okRelated(). Retired = scripts/v2/../redirects plan (301s pending).
+# Such cards are dropped and replaced from WORLDWIDE_CARDS. New articles get their cards from
+# kwnas ~/jarvis-api/publish-seo.mjs, filtered by seo-retired.mjs okRelated() (stricter: also no Kuwait/GCC). Retired = the 301 plan (pending).
 RETIRED_SLUGS = set("""ai-automation-banks-gcc ai-automation-car-dealerships-gcc ai-automation-clinics-gcc
 ai-automation-distributors-gcc ai-automation-event-companies-gcc ai-automation-facilities-management-gcc
 ai-automation-finance-gcc ai-automation-for-accounting-gcc ai-automation-for-beginners-gcc
