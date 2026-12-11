@@ -386,16 +386,9 @@ def service_route(lang, slug, rel_html):
 # retired pages (11 Dec 2026: ai-agents-vs-chatbots-kuwait showed a KWD pricing card).
 # Such cards are dropped and replaced from WORLDWIDE_CARDS. New articles get their cards from
 # kwnas ~/jarvis-api/publish-seo.mjs, filtered by seo-retired.mjs okRelated() (stricter: also no Kuwait/GCC). Retired = the 301 plan (pending).
-RETIRED_SLUGS = set("""ai-automation-banks-gcc ai-automation-car-dealerships-gcc ai-automation-clinics-gcc
-ai-automation-distributors-gcc ai-automation-event-companies-gcc ai-automation-facilities-management-gcc
-ai-automation-finance-gcc ai-automation-for-accounting-gcc ai-automation-for-beginners-gcc
-ai-automation-for-real-estate-gcc ai-automation-for-small-businesses-gcc ai-automation-gyms-fitness-gcc
-ai-automation-law-firms-gcc ai-automation-logistics-gcc ai-automation-marketing-gcc ai-automation-marketplaces-gcc
-ai-automation-pharmacies-gcc ai-automation-restaurants-gcc ai-automation-results-gcc ai-automation-retail-fnb-gcc
-ai-automation-salons-spas-gcc ai-automation-service-businesses-gcc ai-automation-travel-agencies-gcc
-ai-consulting-kuwait-business ai-consultancy-kuwait-pricing ai-company-near-me-kuwait who-builds-ai-systems-in-kuwait
-who-to-hire-for-ai-work-kuwait ai-automation-accounting-gcc ai-automation-real-estate-gcc ai-automation-retail-gcc
-ai-automation-small-business-gcc ai-automation-whatsapp-gcc ai-customer-service-agent-gcc ai-companies-in-kuwait""".split())
+# One source: data/retired-slugs.json (also read by kwnas ~/jarvis-api/seo-retired.mjs).
+with open(os.path.join(ROOT, 'data', 'retired-slugs.json'), encoding='utf-8') as _f:
+    RETIRED_SLUGS = set(json.load(_f)['slugs'])
 PRICE_RE = re.compile(r'(?:€|\$|£|\b(?:EUR|USD|GBP|KWD|KD|AED|SAR)\b|د\.ك|دينار|درهم|ريال)\s?[\d٠-٩]|[\d٠-٩][\d٠-٩,.]*\s?(?:\b(?:EUR|USD|KWD|KD|AED|SAR)\b|د\.ك|دينار|درهم|ريال)', re.I)
 WORLDWIDE_CARDS = {
     'en': [('what-is-an-mvp', 'What is an MVP, and why start there?', 'What a Minimum Viable Product really is, why starting lean beats building everything at once, and how to scope an MVP that still feels great.'),
