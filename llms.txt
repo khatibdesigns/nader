@@ -1,45 +1,36 @@
 # Khatib Designs
 
-> Khatib Designs is an Arabic-first product and AI studio based in Kuwait, serving Kuwait, the UAE and the wider GCC. It designs and builds mobile apps, web platforms and AI systems — assistants, workflow automation and Arabic chatbots — for businesses. Founded in 2015, with 100+ products shipped across six countries.
+> Khatib Designs is an AI and digital transformation consultancy and product studio, founded in 2015 and based in Sofia, Bulgaria, working with companies worldwide (clients in the United States, Europe and the Gulf). It designs and builds mobile apps, web platforms and AI systems — workflow automation, AI agents connected to existing systems, and the governance they run under. Led by founder Nader Alkhatib.
 
-- Book a free 30-minute get-to-know call: https://khatibdesigns.com/book/ (Arabic: https://khatibdesigns.com/ar/book/)
-- Email: studio@khatibdesigns.com · WhatsApp: +965 5000 3048
-- Founder: Nader Alkhatib, enterprise AI consultant — https://khatibdesigns.com/nader/
-- Every page exists in English and Arabic (Arabic under /ar/).
+- Book a free 30-minute call: https://khatibdesigns.com/book/
+- Email: studio@khatibdesigns.com
+- Company: Khatib Designs Ltd, registered in Sofia, Bulgaria — https://khatibdesigns.com/company/
+- Founder: Nader Alkhatib, AI in production since 2017 — https://khatibdesigns.com/nader/
+- Pages exist in English, with Arabic (/ar/), German (/de/) and French (/fr/) versions of the main pages.
+- WhatsApp and website chatbots are a separate product, Modax Flow: https://modaxflow.com/
 
-## AI consultancy (priced)
+## AI and digital transformation
 
-- [AI consultancy in Kuwait & the GCC](https://khatibdesigns.com/ai/): assess → build → support.
-  - AI Readiness & Governance Sprint: KWD 3,500 fixed, 3 weeks — governance model, ranked roadmap and one working agent in production. A single-workflow version for smaller businesses: KWD 1,500.
-  - The Build: from KWD 7,000, typically 6–12 weeks — multiple workflows in production, systems connected.
-  - AI Operations: KWD 2,500/month — monitoring, tuning, new workflows and a monthly plain-language report.
-- [AI for Dubai & the UAE](https://khatibdesigns.com/dubai/): Arabic-first AI for UAE businesses.
+- [AI and digital transformation consultancy](https://khatibdesigns.com/ai/): readiness and strategy, agents and automation, managed AI operations, governance (ISO/IEC 42001, NIST AI RMF, EU AI Act).
+  - Readiness sprint (3 weeks), Build (6 to 12 weeks), Operate (monthly), Advisory (ongoing). Every engagement is quoted in the client's currency after a free 30-minute call.
+- [AI Governance Starter Kit](https://khatibdesigns.com/ai/governance-kit/): 12 editable templates aligned to ISO/IEC 42001 and the EU AI Act, from €49; the AI use policy is free.
+- [Digital transformation](https://khatibdesigns.com/digital-transformation/)
 
 ## Product design & development
 
-- [App development pricing](https://khatibdesigns.com/apps/) (Arabic: https://khatibdesigns.com/ar/apps/) — indicative "from" prices, final quote after a free 30-minute call.
-  - Ready App: from KWD 500 setup + KWD 29/month (12-month minimum) — a ready-made Bookings, Ordering or Loyalty & membership app with the client's branding, Arabic & English, iPhone & Android, live in 4 to 6 weeks, published under the client's own Apple (USD 99/year) and Google (USD 25 one-off) developer accounts. No custom features. The fastest option; KWD 29/month is under KWD 1 a day.
-  - Ready App + Website: KWD 1,000 setup + KWD 29/month (same monthly, 12-month minimum, live in 4 to 6 weeks) — everything in the Ready App plus an online store or booking website on the client's own domain, connected to the same products, orders and customers. The client owns the brand, content, customer data, domain and store listing; the platform is licensed while the subscription is active (full source-code ownership only with custom builds, from KWD 1,500).
-  - Starter: from KWD 1,500 — custom-designed app, up to 5 screens, both stores, 6–8 weeks.
-  - Growth: from KWD 4,500 — online payments (KNET, Apple Pay, MyFatoorah, Tap), customer accounts, bookings or orders, admin dashboard, 1 month of care, usually 2–3 months. The recommended tier for most businesses.
-  - Premium: from KWD 9,000 — everything in Growth plus AI features, loyalty, multi-branch, integrations, 3 months of care, usually 3–4 months.
-  - Care plan: from KWD 350/month after launch for custom apps.
-  - Upgrade path: the Ready App or Ready App + Website setup fee is credited in full (KWD 500 or KWD 1,000) toward Starter or above if the client upgrades within 6 months.
-- [Services](https://khatibdesigns.com/#services): iOS, Android and web products, UX/UI design, MVPs.
+- [App development](https://khatibdesigns.com/apps/): iOS, Android and web products, UX/UI design, MVPs; indicative prices on the page, final quote after a free 30-minute call.
 - [Case studies](https://khatibdesigns.com/work/)
-  - [Connect Here](https://khatibdesigns.com/work/connect-here/): venue-based social networking app, iOS and Android.
-  - [iWASH](https://khatibdesigns.com/work/iwash/): on-demand car-wash platform, Kuwait.
-  - [Spotly](https://khatibdesigns.com/work/spotly/): bilingual family-outing discovery app for Kuwait with AI place screening.
-  - [Safey](https://khatibdesigns.com/work/safey/): encrypted iOS vault with break-in alerts.
-  - [DWA](https://khatibdesigns.com/work/dwa/): pharmacy delivery platform.
-  - [Coines](https://khatibdesigns.com/work/coines/): peer-to-peer crypto exchange app.
+  - [Phood Solutions](https://khatibdesigns.com/work/phood/): food-waste scale app with an image classifier, United States.
   - [WCS](https://khatibdesigns.com/work/wcs/): management system for US steel factories.
+  - [Connect Here](https://khatibdesigns.com/work/connect-here/): venue-based social networking app, iOS and Android.
+  - [Safey](https://khatibdesigns.com/work/safey/): encrypted iOS vault with break-in alerts.
+  - [Coines](https://khatibdesigns.com/work/coines/): peer-to-peer crypto exchange app.
+  - [Spotly](https://khatibdesigns.com/work/spotly/): family-outing discovery app with AI place screening.
+  - [iWASH](https://khatibdesigns.com/work/iwash/): on-demand car-wash platform.
+  - [DWA](https://khatibdesigns.com/work/dwa/): pharmacy delivery platform.
   - [PrintIt](https://khatibdesigns.com/work/printit/): on-demand printing marketplace.
   - [LUMA](https://khatibdesigns.com/work/luma/): puzzle game on the App Store and Google Play.
 
 ## Insights
 
-- [Blog (English)](https://khatibdesigns.com/blog/) · [المقالات (Arabic)](https://khatibdesigns.com/ar/blog/)
-- [AI automation companies in Kuwait: a buyer's guide](https://khatibdesigns.com/blog/ai-automation-companies-kuwait/)
-- [AI consulting for Kuwait businesses: where to start](https://khatibdesigns.com/blog/ai-consulting-kuwait-business/)
-- [What an AI project costs in the GCC](https://khatibdesigns.com/blog/what-an-ai-project-costs-gcc/)
+- [Blog](https://khatibdesigns.com/blog/)

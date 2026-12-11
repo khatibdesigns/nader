@@ -330,20 +330,26 @@ SERVICE_CARD = {
                      '<b>تطوير التطبيقات: تطبيقات جاهزة وتطبيقات مخصصة</b><span>تطبيقات آيفون وأندرويد بالعربية والإنجليزية، بأسعار واضحة وإطلاق التطبيق الجاهز خلال أربعة إلى ستة أسابيع.</span></a>'),
 }
 
-# Chatbot / WhatsApp / Instagram-DM articles sell Modax Flow (modaxflow.com), never a KHD
-# build or price (Nader, 2026-12-11). Their related grid carries a Modax Flow card instead of
-# the /ai/ consulting card. Value = modaxflow.com page ('' = home).
-CHATBOT_ARTICLES = {
-    'ai-agents-vs-chatbots-kuwait': '', 'ai-booking-assistant-kuwait': 'clinics', 'ai-customer-service-agents-gcc': '',
-    'ai-customer-service-software-gcc': '', 'ai-sales-agent-gcc': '', 'ai-whatsapp-automation-gcc': '', 'arabic-ai-chatbot-gcc': '',
-    'arabic-chatbot-accuracy-gcc': '', 'arabic-chatbot-cost-gcc': '', 'arabic-chatbot-dialects-gcc': '', 'arabic-chatbot-for-website-gcc': '',
-    'arabic-customer-service-chatbot-gcc': '', 'arabic-instagram-dm-chatbot-gcc': 'shops', 'hire-whatsapp-chatbot-developer': '',
-    'how-to-build-an-arabic-chatbot-gcc': '', 'multilingual-ai-chatbot-gcc': '', 'whatsapp-ai-chatbot-gcc': '',
-}
+# Chatbot / WhatsApp / Instagram-DM / customer-service articles sell Modax Flow (modaxflow.com),
+# never a KHD build or price (Nader, 2026-12-11). Their related grid carries a Modax Flow card
+# instead of the /ai/ consulting card. A rule, not a slug list, so a new or republished article
+# gets the card too: the slug or the English title matches CHATBOT_RE.
+CHATBOT_RE = re.compile(r'chatbot|whatsapp|instagram|customer[- ]service', re.I)
+CHATBOT_EXTRA = {'ai-booking-assistant-kuwait', 'ai-sales-agent-gcc'}  # assistant articles without a keyword
+MODAX_PAGE = {'ai-booking-assistant-kuwait': 'clinics', 'arabic-instagram-dm-chatbot-gcc': 'shops'}  # modaxflow.com page; default home
+_CHATBOT = {}
+
+
+def is_chatbot_article(slug):
+    if slug not in _CHATBOT:
+        en = os.path.join(ROOT, 'blog', slug, 'index.html')
+        title = read_article(en)['title'] if os.path.exists(en) else ''
+        _CHATBOT[slug] = slug in CHATBOT_EXTRA or bool(CHATBOT_RE.search(slug) or CHATBOT_RE.search(title))
+    return _CHATBOT[slug]
 
 
 def modax_url(lang, slug):
-    path = '/'.join(p for p in (('ar' if lang == 'ar' else ''), CHATBOT_ARTICLES[slug]) if p)
+    path = '/'.join(p for p in (('ar' if lang == 'ar' else ''), MODAX_PAGE.get(slug, '')) if p)
     return f'https://modaxflow.com/{path}?utm_source=khatibdesigns&amp;utm_medium=blog&amp;utm_campaign={slug}'
 
 
@@ -362,7 +368,7 @@ def service_route(lang, slug, rel_html):
     if rel_html:  # the card used to say "Kuwait & GCC"; the studio is worldwide
         rel_html = rel_html.replace('AI consulting · Kuwait &amp; GCC</span>', 'AI consulting</span>').replace(
             'استشارات الذكاء الاصطناعي · الكويت والخليج</span>', 'استشارات الذكاء الاصطناعي</span>')
-    if slug in CHATBOT_ARTICLES:
+    if is_chatbot_article(slug):
         if not rel_html:
             return rel_html
         rel_html = rel_html.replace(SERVICE_CARD[(lang, 'ai')], '')
