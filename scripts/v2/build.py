@@ -382,6 +382,52 @@ def service_route(lang, slug, rel_html):
     return rel_html.replace('<div class="rel-grid">', '<div class="rel-grid">' + SERVICE_CARD[(lang, kind)], 1)
 
 
+# Chatbot articles sell Modax Flow, so their "More insights" cards must not send readers to KHD prices,
+# retired pages (11 Dec 2026: ai-agents-vs-chatbots-kuwait showed a KWD pricing card).
+# Such cards are dropped and replaced from WORLDWIDE_CARDS. The same rule chooses cards for new articles in
+# kwnas ~/jarvis-api/seo-retired.mjs okRelated(). Retired = scripts/v2/../redirects plan (301s pending).
+RETIRED_SLUGS = set("""ai-automation-banks-gcc ai-automation-car-dealerships-gcc ai-automation-clinics-gcc
+ai-automation-distributors-gcc ai-automation-event-companies-gcc ai-automation-facilities-management-gcc
+ai-automation-finance-gcc ai-automation-for-accounting-gcc ai-automation-for-beginners-gcc
+ai-automation-for-real-estate-gcc ai-automation-for-small-businesses-gcc ai-automation-gyms-fitness-gcc
+ai-automation-law-firms-gcc ai-automation-logistics-gcc ai-automation-marketing-gcc ai-automation-marketplaces-gcc
+ai-automation-pharmacies-gcc ai-automation-restaurants-gcc ai-automation-results-gcc ai-automation-retail-fnb-gcc
+ai-automation-salons-spas-gcc ai-automation-service-businesses-gcc ai-automation-travel-agencies-gcc
+ai-consulting-kuwait-business ai-consultancy-kuwait-pricing ai-company-near-me-kuwait who-builds-ai-systems-in-kuwait
+who-to-hire-for-ai-work-kuwait ai-automation-accounting-gcc ai-automation-real-estate-gcc ai-automation-retail-gcc
+ai-automation-small-business-gcc ai-automation-whatsapp-gcc ai-customer-service-agent-gcc ai-companies-in-kuwait""".split())
+PRICE_RE = re.compile(r'(?:€|\$|£|\b(?:EUR|USD|GBP|KWD|KD|AED|SAR)\b|د\.ك|دينار|درهم|ريال)\s?[\d٠-٩]|[\d٠-٩][\d٠-٩,.]*\s?(?:\b(?:EUR|USD|KWD|KD|AED|SAR)\b|د\.ك|دينار|درهم|ريال)', re.I)
+WORLDWIDE_CARDS = {
+    'en': [('what-is-an-mvp', 'What is an MVP, and why start there?', 'What a Minimum Viable Product really is, why starting lean beats building everything at once, and how to scope an MVP that still feels great.'),
+           ('how-long-to-build-an-app', 'How long does it take to build a mobile app?', 'From a ready-made base to a custom app with payments and integrations: the phases, store review, and what slows a build down.')],
+    'ar': [('what-is-an-mvp', 'ما هو المنتج الأوّلي (MVP) ولماذا تبدأ به؟', 'ما هو المنتج الأوّلي القابل للتطبيق فعلاً، ولماذا البدء برشاقة أفضل من بناء كل شيء دفعة واحدة، وكيف تحدّد منتجًا أوّليًا يبقى رائعًا.'),
+           ('how-long-to-build-an-app', 'كم يستغرق بناء تطبيق جوال؟', 'من قاعدة جاهزة إلى تطبيق مخصص بالدفع والربط: المراحل، ومراجعة المتاجر، وما الذي يؤخر البناء.')],
+}
+COST_TOPIC_RE = re.compile(r'<b>[^<]*(?:\bcosts?\b|\bpric(?:e|es|ing)\b|[تي]كلّ?ف|أسعار)[^<]*</b>|\bKWD\b|\bKD\b|د\.ك', re.I)  # pricing articles (by title) or a KWD mention, even without a figure
+BLOG_CARD_RE = re.compile(r'<a class="rel" href="(?:/ar)?/blog/([^/"]+)/">.*?</a>', re.S)
+
+
+def clean_chatbot_cards(lang, slug, rel_html):
+    """On chatbot articles: drop blog cards that are retired or carry a price; top up from WORLDWIDE_CARDS."""
+    if not rel_html or not is_chatbot_article(slug):
+        return rel_html
+    dropped = 0
+    def keep(m):
+        nonlocal dropped
+        card = m.group(0)
+        if m.group(1) in RETIRED_SLUGS or PRICE_RE.search(card) or COST_TOPIC_RE.search(card):   # sibling chatbot/GCC pages stay: same Modax Flow topic
+            dropped += 1
+            return ''
+        return card
+    rel_html = BLOG_CARD_RE.sub(keep, rel_html)
+    if dropped:
+        base = '/ar' if lang == 'ar' else ''
+        add = ''.join(f'<a class="rel" href="{base}/blog/{s}/"><span class="rel__cat">{T[lang]["insights"]}</span><b>{t}</b><span>{d}</span></a>'
+                      for s, t, d in WORLDWIDE_CARDS['ar' if lang == 'ar' else 'en'][:dropped] if f'/blog/{s}/"' not in rel_html and s != slug)
+        rel_html = rel_html.replace('</div></div></section>', add + '</div></div></section>', 1)
+    return rel_html
+
+
 def commercial_proof(slug, rel_html):
     """Add one service route and one pertinent Kuwait case study to selected articles."""
     case = ARTICLE_PROOF.get(slug)
@@ -422,7 +468,7 @@ def wrap_article(lang, slug, path):
     if 'data-v2="article"' in s:
         art = re.search(r'(<article class="article" data-v2="article">.*?</article>)', body, re.S).group(1)
         rm = re.search(r'(<section class="section section--white related">.*?</section>)', body, re.S)
-        rel_html = service_route(lang, slug, rm.group(1) if rm else '')
+        rel_html = clean_chatbot_cards(lang, slug, service_route(lang, slug, rm.group(1) if rm else ''))
         rel_html = commercial_proof(slug, rel_html) if lang == 'en' else rel_html
         cm = re.search(r'(<section class="wrap" aria-label="Contact">.*?</section>)', body, re.S)
         closing = cm.group(1) if cm else ''
@@ -435,7 +481,7 @@ def wrap_article(lang, slug, path):
             if cards:
                 rel_html = '<section class="section section--white related"><div class="wrap"><div class="head"><h2>' + T[lang]['more'] + '</h2></div><div class="rel-grid">' + ''.join(
                     f'<a class="rel" href="{h}"><span class="rel__cat">{c}</span><b>{t}</b><span>{p}</span></a>' for h, c, t, p in cards) + '</div></div></section>'
-                rel_html = service_route(lang, slug, rel_html)
+                rel_html = clean_chatbot_cards(lang, slug, service_route(lang, slug, rel_html))
                 rel_html = commercial_proof(slug, rel_html) if lang == 'en' else rel_html
         cta = re.search(r'<section class="case-cta-band">.*?<h2>(.*?)</h2><p>(.*?)</p>', body, re.S)
         closing = ''
