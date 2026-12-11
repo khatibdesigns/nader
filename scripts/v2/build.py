@@ -305,10 +305,6 @@ ARTICLE_PROOF = {
     'ai-automation-companies-kuwait': 'printit',
     'ai-company-near-me-kuwait': 'iwash',
     'ai-consulting-kuwait-business': 'printit',
-    'ai-agents-vs-chatbots-kuwait': 'iwash',
-    'whatsapp-ai-chatbot-gcc': 'iwash',
-    'ai-whatsapp-automation-gcc': 'iwash',
-    'ai-booking-assistant-kuwait': 'iwash',
     'ai-automation-marketplaces-gcc': 'printit',
     'ai-automation-restaurants-gcc': 'iwash',
     'ai-automation-retail-fnb-gcc': 'printit',
@@ -324,14 +320,38 @@ ARTICLE_PROOF = {
 APP_SLUG = re.compile(r'(^|-)(app|apps|mvp|website|knet|landing)(-|$)|design-development')
 
 SERVICE_CARD = {
-    ('en', 'ai'): ('<a class="rel" href="/ai/"><span class="rel__cat">AI consulting · Kuwait &amp; GCC</span>'
+    ('en', 'ai'): ('<a class="rel" href="/ai/"><span class="rel__cat">AI consulting</span>'
                    '<b>AI consultancy and automation</b><span>Scope one practical workflow, govern it, and connect it to the tools your team already uses.</span></a>'),
     ('en', 'apps'): ('<a class="rel" href="/apps/"><span class="rel__cat">App development · Kuwait &amp; GCC</span>'
                      '<b>App development: ready apps and custom builds</b><span>Arabic and English iPhone and Android apps, with clear prices and a 4 to 6 week ready-app launch.</span></a>'),
-    ('ar', 'ai'): ('<a class="rel" href="/ar/ai/"><span class="rel__cat">استشارات الذكاء الاصطناعي · الكويت والخليج</span>'
+    ('ar', 'ai'): ('<a class="rel" href="/ar/ai/"><span class="rel__cat">استشارات الذكاء الاصطناعي</span>'
                    '<b>استشارات وأتمتة بالذكاء الاصطناعي</b><span>نحدد سير عمل واحدًا عمليًا، ونضع قواعده، ونربطه بالأدوات التي يستخدمها فريقك.</span></a>'),
     ('ar', 'apps'): ('<a class="rel" href="/ar/apps/"><span class="rel__cat">تطوير التطبيقات · الكويت والخليج</span>'
                      '<b>تطوير التطبيقات: تطبيقات جاهزة وتطبيقات مخصصة</b><span>تطبيقات آيفون وأندرويد بالعربية والإنجليزية، بأسعار واضحة وإطلاق التطبيق الجاهز خلال أربعة إلى ستة أسابيع.</span></a>'),
+}
+
+# Chatbot / WhatsApp / Instagram-DM articles sell Modax Flow (modaxflow.com), never a KHD
+# build or price (Nader, 2026-12-11). Their related grid carries a Modax Flow card instead of
+# the /ai/ consulting card. Value = modaxflow.com page ('' = home).
+CHATBOT_ARTICLES = {
+    'ai-agents-vs-chatbots-kuwait': '', 'ai-booking-assistant-kuwait': 'clinics', 'ai-customer-service-agents-gcc': '',
+    'ai-customer-service-software-gcc': '', 'ai-sales-agent-gcc': '', 'ai-whatsapp-automation-gcc': '', 'arabic-ai-chatbot-gcc': '',
+    'arabic-chatbot-accuracy-gcc': '', 'arabic-chatbot-cost-gcc': '', 'arabic-chatbot-dialects-gcc': '', 'arabic-chatbot-for-website-gcc': '',
+    'arabic-customer-service-chatbot-gcc': '', 'arabic-instagram-dm-chatbot-gcc': 'shops', 'hire-whatsapp-chatbot-developer': '',
+    'how-to-build-an-arabic-chatbot-gcc': '', 'multilingual-ai-chatbot-gcc': '', 'whatsapp-ai-chatbot-gcc': '',
+}
+
+
+def modax_url(lang, slug):
+    path = '/'.join(p for p in (('ar' if lang == 'ar' else ''), CHATBOT_ARTICLES[slug]) if p)
+    return f'https://modaxflow.com/{path}?utm_source=khatibdesigns&amp;utm_medium=blog&amp;utm_campaign={slug}'
+
+
+MODAX_CARD = {
+    'en': ('<a class="rel" href="{url}"><span class="rel__cat">Modax Flow · WhatsApp assistant</span>'
+           '<b>A WhatsApp assistant, set up for you</b><span>Answers in Arabic and English, books and hands over to your team. Our separate assistant product.</span></a>'),
+    'ar': ('<a class="rel" href="{url}"><span class="rel__cat">Modax Flow · مساعد واتساب</span>'
+           '<b>مساعد واتساب نجهّزه لك</b><span>يجيب بالعربية والإنجليزية، ويحجز، ويحوّل المحادثة إلى فريقك. منتجنا المستقل للمساعدات.</span></a>'),
 }
 
 PERSON = '"author":{"@type":"Person","@id":"https://khatibdesigns.com/nader/#nader","name":"Nader Alkhatib","url":"https://khatibdesigns.com/nader/","jobTitle":"Founder & CEO, Khatib Designs"}'
@@ -339,6 +359,16 @@ PERSON = '"author":{"@type":"Person","@id":"https://khatibdesigns.com/nader/#nad
 
 def service_route(lang, slug, rel_html):
     """Every article links to the service it sells: /apps/ for build topics, /ai/ for the rest."""
+    if rel_html:  # the card used to say "Kuwait & GCC"; the studio is worldwide
+        rel_html = rel_html.replace('AI consulting · Kuwait &amp; GCC</span>', 'AI consulting</span>').replace(
+            'استشارات الذكاء الاصطناعي · الكويت والخليج</span>', 'استشارات الذكاء الاصطناعي</span>')
+    if slug in CHATBOT_ARTICLES:
+        if not rel_html:
+            return rel_html
+        rel_html = rel_html.replace(SERVICE_CARD[(lang, 'ai')], '')
+        if 'modaxflow.com' not in rel_html:
+            rel_html = rel_html.replace('<div class="rel-grid">', '<div class="rel-grid">' + MODAX_CARD[lang].format(url=modax_url(lang, slug)), 1)
+        return rel_html
     kind = 'apps' if APP_SLUG.search(slug) else 'ai'
     href = lp(lang, f'/{kind}/')
     if not rel_html or f'href="{href}"' in rel_html:
