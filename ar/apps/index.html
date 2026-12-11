@@ -29,7 +29,7 @@
 <link rel="preload" href="/assets/v2/fonts/figtree-latin-7073ac.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/v2/fonts/plexar-arabic-6fbb1d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/v2/fonts/plexar-arabic-dbd757.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/v2/site.css?v=1bb6feac">
+<link rel="stylesheet" href="/assets/v2/site.css?v=b1fe3006">
 <style>
 .price { font-size: var(--s4); font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
 .price small { font-size: var(--s1); font-weight: 400; color: var(--muted); letter-spacing: 0; }
@@ -83,7 +83,7 @@
         <summary aria-label="AR, اللغة: العربية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>AR</span></summary>
         <ul><li><a href="/apps/" lang="en" hreflang="en">English <small>EN</small></a></li><li><a href="/ar/apps/" lang="ar" hreflang="ar" aria-current="true">العربية <small>AR</small></a></li><li><a href="/de/" lang="de" hreflang="de">Deutsch <small>DE</small></a></li><li><a href="/fr/" lang="fr" hreflang="fr">Français <small>FR</small></a></li></ul>
       </details>
-      <a class="btn btn--ink btn--sm" href="/ar/book/">احجز مكالمة</a>
+      <a class="btn btn--ink btn--sm" href="/ar/book/" data-cta="book-call">احجز مكالمة</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
   </div>
@@ -93,13 +93,13 @@
     <h1 id="page-h">تطبيقك يبدأ من <span><span class="money" data-price="500" data-base="KWD">500 د.ك</span></span>.</h1>
     <div>
       <p class="deck">اختر ما تحتاجه من مزايانا الجاهزة، حجوزات أو طلبات أو ولاء أو مزيجًا منها، ونطلقها باسمك وهويتك على App Store وGoogle Play خلال أربعة إلى ستة أسابيع. أو نصمّم لك تطبيقًا على مقاس عملك يبدأ من <span class="money" data-price="1500" data-base="KWD">1,500 د.ك</span>. في الحالتين بالعربية والإنجليزية، للآيفون والأندرويد.</p>
-      <div class="cta"><a class="btn btn--ink" href="/ar/book/">احجز مكالمة مجانية</a><a class="btn btn--line" href="#custom">التطبيقات المخصّصة</a></div>
+      <div class="cta"><a class="btn btn--ink" href="/ar/book/" data-cta="book-call">احجز مكالمة مجانية</a><a class="btn btn--line" href="#custom">التطبيقات المخصّصة</a></div>
     </div>
   </section>
 
   <div class="wrap pricebar"><p class="note">الأسعار تقديرية وتظهر بعملتك، ويصلك السعر النهائي بعد مكالمة مجانية مدتها 30 دقيقة.</p><div class="cur" data-currency-switch data-label="الأسعار بعملة" hidden></div></div>
 
-  <section class="section" id="ready" aria-labelledby="ready-h">
+  <section class="section" id="ready" data-price-band="apps-ready" aria-labelledby="ready-h">
     <div class="wrap">
       <div class="head"><h2 id="ready-h">تطبيقات جاهزة.</h2><p>تطبيق مجرّب ومختبَر ومبني مسبقًا، نجهّزه بهويتك أنت. هذا أسرع طريق إلى هاتف عميلك وأقلّها مخاطرة.</p></div>
       <div class="plans plans--two">
@@ -137,11 +137,11 @@
         <li><b>الطلبات</b><p>للمطاعم والمقاهي والمحلات ومنتجات الأغذية. قائمتك أو منتجاتك، مع الاستلام أو التوصيل أو الطلب من السيارة.</p></li>
         <li><b>الولاء والعضويات</b><p>للأندية الرياضية والمقاهي ومحلات التجزئة. أختام ونقاط وبطاقات عضوية وعروض تعيد العميل إليك.</p></li>
       </ul>
-      <div class="cta"><a class="btn btn--ink" href="/ar/book/">احجز مكالمة مجانية</a></div>
+      <div class="cta"><a class="btn btn--ink" href="/ar/book/" data-cta="book-call">احجز مكالمة مجانية</a></div>
     </div>
   </section>
 
-  <section class="section" id="custom" aria-labelledby="custom-h">
+  <section class="section" id="custom" data-price-band="apps-custom" aria-labelledby="custom-h">
     <div class="wrap">
       <div class="head"><h2 id="custom-h">تطبيقات مخصّصة.</h2><p>نصمّمها من الصفر على طريقة عملك: شاشاتك، ومسار عملائك، وهويتك. بدأت بتطبيق جاهز؟ انتقل خلال ستة أشهر وتُحتسب لك رسوم التجهيز من قيمة المشروع.</p></div>
       <div class="plans">
@@ -151,7 +151,7 @@
           <p class="price"><small>يبدأ من</small> <span class="money" data-price="1500" data-base="KWD">1,500 د.ك</span></p>
           <ul><li>تصميم مخصّص لهويتك</li><li>حتى 5 شاشات</li><li>على App Store وGoogle Play</li></ul>
           <span class="when">من ستة إلى ثمانية أسابيع</span>
-          <a class="btn btn--line" href="/ar/book/">احجز مكالمة مجانية</a>
+          <a class="btn btn--line" href="/ar/book/" data-cta="book-call">احجز مكالمة مجانية</a>
         </article>
         <article class="plan plan--pick">
           <span class="badge">الأنسب لمعظم الأعمال</span>
@@ -160,7 +160,7 @@
           <p class="price"><small>يبدأ من</small> <span class="money" data-price="4500" data-base="KWD">4,500 د.ك</span></p>
           <ul><li>الدفع الإلكتروني: كي نت وApple Pay وماي فاتورة وتاب</li><li>حسابات للعملاء</li><li>حجوزات أو طلبات</li><li>لوحة تحكم لفريقك</li><li>شهر رعاية بعد الإطلاق</li></ul>
           <span class="when">عادةً من شهرين إلى ثلاثة أشهر</span>
-          <a class="btn btn--ink" href="/ar/book/">احجز مكالمة مجانية</a>
+          <a class="btn btn--ink" href="/ar/book/" data-cta="book-call">احجز مكالمة مجانية</a>
         </article>
         <article class="plan">
           <h3>المتكاملة</h3>
@@ -168,7 +168,7 @@
           <p class="price"><small>يبدأ من</small> <span class="money" data-price="9000" data-base="KWD">9,000 د.ك</span></p>
           <ul><li>كل ما في باقة النمو</li><li>ميزات ذكاء اصطناعي</li><li>برنامج ولاء</li><li>تعدد الفروع</li><li>ربط مع أنظمتك</li><li>3 أشهر رعاية بعد الإطلاق</li></ul>
           <span class="when">عادةً من ثلاثة إلى أربعة أشهر</span>
-          <a class="btn btn--line" href="/ar/book/">احجز مكالمة مجانية</a>
+          <a class="btn btn--line" href="/ar/book/" data-cta="book-call">احجز مكالمة مجانية</a>
         </article>
       </div>
       <div class="care">
@@ -308,22 +308,22 @@
       <div>
         <h2 id="close-h">احجز مكالمة، واعرف السعر.</h2>
         <p>مكالمة مجانية مدتها 30 دقيقة. تخرج منها بسعر واضح وخطوة تالية، سواء عملنا معًا أم لا.</p>
-        <div class="cta"><a class="btn btn--ink" href="/ar/book/">احجز مكالمة</a><a class="btn btn--line" href="https://wa.me/96550003048?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AE%D8%B7%D9%8A%D8%A8%20%D8%AF%D9%8A%D8%B2%D8%A7%D9%8A%D9%86%D8%B2%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%B9%D9%86%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%84%D8%B9%D9%85%D9%84%D9%8A.%20%5Bkhd-site%5D" rel="noopener">راسلنا على واتساب</a></div>
+        <div class="cta"><a class="btn btn--ink" href="/ar/book/" data-cta="book-call">احجز مكالمة</a><a class="btn btn--line" href="https://wa.me/96550003048?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AE%D8%B7%D9%8A%D8%A8%20%D8%AF%D9%8A%D8%B2%D8%A7%D9%8A%D9%86%D8%B2%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%B9%D9%86%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%84%D8%B9%D9%85%D9%84%D9%8A.%20%5Bkhd-site%5D" rel="noopener">راسلنا على واتساب</a></div>
       </div>
       <div class="contact-lines"><a href="mailto:nader@khatibdesigns.com">nader@khatibdesigns.com</a><a href="tel:+359876375875" dir="ltr">+359 87 637 5875</a><a href="tel:+96550003048" dir="ltr">+965 5000 3048</a></div>
     </div>
   </section>
 </main>
-<script src="/assets/v2/price.js?v=1bb6feac" defer></script>
+<script src="/assets/v2/price.js?v=b1fe3006" defer></script>
 <footer class="foot">
   <div class="foot__in">
     <div><img src="/assets/v2/wordmark-black.svg" alt="Khatib Designs" width="33" height="40" loading="lazy"><p>Khatib Designs Ltd (ХАТИБ ДИЗАЙНС ООД)<br>شركة مسجّلة في صوفيا، بلغاريا · تأسست عام 2015<br>استشارات في الذكاء الاصطناعي والتحول الرقمي لعملاء حول العالم.</p></div>
     <div><h3>الخدمات</h3><ul><li><a href="/ar/ai/">استشارات الذكاء الاصطناعي</a></li><li><a href="/ar/digital-transformation/">التحول الرقمي</a></li><li><a href="/ar/speaking/">المحاضرات والتعليم</a></li><li><a href="/ar/work/">تطوير المنتجات</a></li><li><a href="/ar/apps/">أسعار التطبيقات</a></li></ul></div>
-    <div><h3>الشركة</h3><ul><li><a href="/ar/company/">من نحن</a></li><li><a href="/ar/nader/">نادر الخطيب</a></li><li><a href="/ar/blog/">مقالات</a></li><li><a href="/ar/book/">تواصل معنا</a></li></ul></div>
+    <div><h3>الشركة</h3><ul><li><a href="/ar/company/">من نحن</a></li><li><a href="/ar/nader/">نادر الخطيب</a></li><li><a href="/ar/blog/">مقالات</a></li><li><a href="/ar/book/" data-cta="book-call">تواصل معنا</a></li></ul></div>
     <div><h3>تواصل</h3><ul><li><a href="mailto:nader@khatibdesigns.com">nader@khatibdesigns.com</a></li><li><a href="tel:+359876375875" dir="ltr">+359 87 637 5875</a></li><li><a href="tel:+96550003048" dir="ltr">+965 5000 3048</a></li><li><a href="https://www.linkedin.com/in/nader-khatib/" rel="noopener">LinkedIn</a></li></ul></div>
   </div>
   <div class="foot__legal"><span>© 2015–2026 Khatib Designs Ltd</span><span><a href="/legal/terms/">الشروط</a> · <a href="/legal/privacy/">الخصوصية</a> · <a href="/legal/refunds/">الاسترداد</a></span></div>
 </footer>
-<script src="/assets/v2/site.js?v=1bb6feac" defer></script>
+<script src="/assets/v2/site.js?v=b1fe3006" defer></script>
 </body>
 </html>

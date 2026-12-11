@@ -77,6 +77,19 @@ def asset_ver():
 
 
 VER = asset_ver()
+
+# GA4 book_call fires on [data-cta="book-call"] (assets/analytics.js). Every /book link on every
+# generated page gets it here, at write time, so templates, page fragments, stored article bodies
+# and new articles from the publisher (build.py --blog) are all covered. A link that already has a
+# data-cta keeps it. Language-picker links (hreflang) on the /book pages are a language switch,
+# not a booking intent: they get data-cta="lang-switch" so they never count as book_call.
+BOOK_A = re.compile(r"""<a\b(?![^>]*\bdata-cta=)([^>]*\bhref=["'](?:https://khatibdesigns\.com)?(?:/(?:ar|de|fr))?/book(?:/|\?|#|["'])[^>]*)>""")
+
+
+def tag_book(s):
+    return BOOK_A.sub(lambda m: '<a' + m.group(1) + (' data-cta="lang-switch">' if 'hreflang=' in m.group(1) else ' data-cta="book-call">'), s)
+
+
 ORG_ID = SITE + '/#studio'
 PERSON_ID = SITE + '/nader/#nader'
 
@@ -250,7 +263,7 @@ def footer(lang):
 def write(path, html_text):
     out = os.path.join(ROOT, path.lstrip('/'), 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, 'w', encoding='utf-8').write(html_text)
+    open(out, 'w', encoding='utf-8').write(tag_book(html_text))
 
 
 def build_pages():
@@ -506,6 +519,7 @@ def wrap_article(lang, slug, path):
 <link rel="stylesheet" href="/assets/v2/site.css?v={VER}">
 </head>
 ''' + header(lang, pagepath, alternates, active='/blog/') + f'<main id="main" class="post">\n{art}\n</main>\n{rel_html}\n{closing}\n' + footer(lang)
+    out = tag_book(out)
     if out != s:
         open(path, 'w', encoding='utf-8').write(out)
     return a

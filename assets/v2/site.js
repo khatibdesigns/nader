@@ -79,7 +79,9 @@
       }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function () {
         form.classList.add("is-sent");
         submit.textContent = submit.dataset.sent || "Sent";
-        if (window.gtag) window.gtag("event", "generate_lead", { form: form.dataset.subject || "enquiry", page_path: location.pathname });
+        // Through khdTrack (analytics.js) so its form_abandon watcher sees the send; gtag only as a fallback.
+        var lead = { form: form.dataset.subject || "enquiry", page_path: location.pathname };
+        if (window.khdTrack) window.khdTrack("generate_lead", lead); else if (window.gtag) window.gtag("event", "generate_lead", lead);
       }).catch(function () {
         submit.removeAttribute("aria-disabled");
         submit.textContent = label;
@@ -92,6 +94,41 @@
       if (field && ev.target.checkValidity()) field.removeAttribute("data-invalid");
     });
   });
+
+  // GA4 form_start: the first focus or keystroke in any enquiry form, once per page load.
+  // Sent through khdTrack so analytics.js can also report form_abandon for a started, unsent form.
+  var formStarted = false;
+  function formStart(ev) {
+    if (formStarted || !window.khdTrack) return;
+    var t = ev.target, form = t && t.closest && t.closest("form.form");
+    if (!form || t.name === "_honey") return;
+    formStarted = true;
+    window.khdTrack("form_start", { form: form.dataset.subject || "enquiry", page_path: location.pathname });
+  }
+  if (document.querySelector("form.form")) {
+    document.addEventListener("focusin", formStart, true);
+    document.addEventListener("input", formStart, true);
+  }
+
+  // GA4 view_pricing: a real price section ([data-price-band], /apps/ only) scrolled into view.
+  // Once per session; the sessionStorage key is the same one HQ build b10 uses, so the two never double-count.
+  var bands = document.querySelectorAll("[data-price-band]");
+  if (bands.length && "IntersectionObserver" in window && window.khdTrack) {
+    var seen = false;
+    try { seen = sessionStorage.getItem("khd_view_pricing") === "1"; } catch (e) { /* storage blocked */ }
+    if (!seen) {
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (seen || !en.isIntersecting) return;
+          seen = true;
+          pio.disconnect();
+          try { sessionStorage.setItem("khd_view_pricing", "1"); } catch (e) { /* storage blocked */ }
+          window.khdTrack("view_pricing", { method: "scroll", cta_location: en.target.getAttribute("data-price-band") || "inline", page_path: location.pathname });
+        });
+      }, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
+      bands.forEach(function (b) { pio.observe(b); });
+    }
+  }
 
   // Calendly: load the scheduler only when the visitor gets near it
   var cal = document.querySelector(".cal[data-url]");
