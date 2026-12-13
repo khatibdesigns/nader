@@ -3,7 +3,7 @@
 GA4 + Search Console + site health + 24h shipped changes -> executive summary
 + branded PDF, emailed (SMTP w/ attachment if configured, else FormSubmit text).
 Runs in GitHub Actions. No secrets in this file (key/SMTP come from env)."""
-import os, json, warnings, urllib.request, datetime, subprocess, smtplib
+import os, sys, json, warnings, urllib.request, datetime, subprocess, smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
@@ -150,6 +150,23 @@ def health():
         D["health"]=(len(locs)-len(bad),len(locs),bad)
     except Exception as e: D["health"]=(0,0,[str(e)])
 
+# ---------------- calls actually booked (Calendly) ----------------
+# GA4 only sees bookings made in a browser on our pages. This reads the calendar
+# itself, so a booking from the Calendly link in a cold email counts too.
+def calls():
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import calls_booked
+        c, err = calls_booked.booked_counts()
+        if c:
+            D["calls"] = c
+            try: calls_booked.write_textfile(calls_booked.render(c))
+            except Exception: pass
+        else:
+            D["calls_err"] = err
+    except Exception as e:
+        D["calls_err"] = f"{type(e).__name__}: {str(e)[:120]}"
+
 def shipped():
     try:
         out=subprocess.run(["git","log","--since=24 hours ago","--pretty=format:%s"],capture_output=True,text=True,
@@ -182,6 +199,10 @@ def exec_summary():
     elif "gsc_err" in D: s.append("Search: Search Console not connected yet.")
     if "leads" in D:
         tl=sum(D["leads"].values()); s.append(f"Leads: {tl} lead action(s) in 28d (" + ", ".join(f"{k}={v}" for k,v in D['leads'].items()) + ").")
+    if "calls" in D:
+        c=D["calls"]
+        s.append(f"Calls booked: {c['booked_7d']} this week, {c['booked_28d']} in 28d (Calendly); {c['upcoming']} still upcoming"
+                 + (f", {c['canceled_7d']} cancelled this week" if c['canceled_7d'] else "") + ".")
     if "health" in D:
         ok,tot,bad=D["health"]; s.append(f"Health: {ok}/{tot} pages OK." + ("" if not bad else f" DOWN: {', '.join(b[:60] for b in bad[:3])}"))
     acts=[]
@@ -209,6 +230,11 @@ def text_body():
         if D.get("gsc_queries"):
             L+=["  Top queries (query · clicks · impr · pos):"]+[f"    {q} · {cl} · {im} · {po}" for q,cl,im,po in D["gsc_queries"]]
     elif "gsc_err" in D: L+=["","SEARCH CONSOLE: not connected ("+D["gsc_err"]+")"]
+    if "calls" in D:
+        c=D["calls"]; L+=["","CALLS BOOKED (Calendly)",
+            f"  Booked: {c['booked_7d']} in 7d · {c['booked_28d']} in 28d · {c['upcoming']} upcoming · {c['canceled_7d']} cancelled in 7d",
+            '  Metric for Grafana: khd_calls_booked{window="7d",status="booked"}']
+    elif "calls_err" in D: L+=["","CALLS BOOKED: not read ("+D["calls_err"]+")"]
     if "health" in D:
         ok,tot,bad=D["health"]; L+=["","SITE HEALTH",f"  {ok}/{tot} pages return 200"]+[f"  ! DOWN {b}" for b in bad[:8]]
     L+=["","IMPROVEMENTS SHIPPED (last 24h)"]+([f"  • {m}" for m in D["shipped"]] or ["  • No changes deployed in the last 24h."])
@@ -303,7 +329,7 @@ def send_formsubmit(subject, body):
     return urllib.request.urlopen(req,timeout=40).read().decode()[:160]
 
 if __name__=="__main__":
-    ga4(); gsc(); health(); shipped(); audit(); indexnow()
+    ga4(); gsc(); calls(); health(); shipped(); audit(); indexnow()
     body=text_body(); print(body)
     pdf_path=os.environ.get("PDF_OUT","/tmp/khatib-report.pdf")
     try: make_pdf(pdf_path); print("\n[pdf]",pdf_path)

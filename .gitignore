@@ -1,3 +1,9 @@
 .claude/
 .DS_Store
 .claude-flow/
+
+# Every file in this repo is published on khatibdesigns.com, so a build helper
+# left behind becomes a public URL (that is how work/_gatecheck.py and
+# scripts/_b29_check.py ended up live). Underscore-prefixed scratch scripts
+# never ship. Real scripts have real names: see scripts/daily_report.py.
+_*.py
