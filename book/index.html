@@ -100,12 +100,12 @@
       <p class="note">Fixed-price projects typically run €1,200–€4,000 depending on scope (1-3 weeks), confirmed free on a 30-minute call.</p>
       <!-- Booked-this-week line goes here, as:
              <p class="note" data-booked-week>N calls booked this week</p>
-           Not shipped in this build: the count must come from the live Calendly booking
-           count (khd_exec_email_funnel stage=booked), and a static page cannot read it
-           without either a script or a scheduled job that writes the number in. Both are
-           out of scope for a content-only change, and hardcoding a number was ruled out.
-           The true count today is 0, so the line would also read "0 calls booked this
-           week" — render it only once the count is 3 or more. -->
+           The count now exists: scripts/calls_booked.py reads the live Calendly API and
+           publishes khd_calls_booked{window="7d",status="booked"} (it also prints into the
+           daily report). Still not rendered on the page, because a static page cannot read
+           a metric — that needs a scheduled job writing the number into this file, and the
+           number has to be worth showing first. Render it only once the week's count is 3
+           or more; "0 calls booked this week" is worse than no line at all. -->
       <div class="cal" data-url="https://calendly.com/khatibdesigns/30min?hide_event_type_details=1&amp;hide_gdpr_banner=1&amp;primary_color=5b4fd6"><button class="btn btn--ink" type="button">Show available times</button><a class="btn btn--line" href="https://calendly.com/khatibdesigns/30min" rel="noopener">Open the calendar</a></div>
     </div>
   </section>
