@@ -170,6 +170,7 @@
     if (store && store.href) { window.khdTrack('store_click', { link_url: store.href }); return; }
     var price = t.closest && t.closest('a[href*="#offer"]');       // the missing funnel step between the landing view and book_call
     if (price) { window.khdTrack('view_pricing', {
+      method: 'click',
       cta_location: price.getAttribute('data-cta-location') || (price.closest('.nav-links') ? 'nav' : 'inline'),
       link_url: price.getAttribute('href') }); return; }
     // Every #contact link that is a call to action, and none of the ones that are
@@ -254,6 +255,53 @@
     document.querySelectorAll('main section[aria-labelledby]').forEach(function (s) { io.observe(s); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchParts); else watchParts();
+
+  // ---- view_pricing on scroll -------------------------------------------------
+  // Most visitors never click "What that covers": they read the price where it sits
+  // and leave. So any element marked data-price-band="<name>" fires view_pricing the
+  // first time it is actually on screen. Once per SESSION (sessionStorage), not per
+  // page, so a visitor who reads the price on the homepage and again on /book/ counts
+  // once — the event means "this person saw a price", and the click-based
+  // view_pricing above (method=click) keeps working untouched.
+  function watchPriceBands() {
+    var seen = false;
+    try { seen = sessionStorage.getItem('khd_view_pricing') === '1'; } catch (e) { /* storage blocked */ }
+    if (seen) return;
+    var bands = document.querySelectorAll('[data-price-band]');
+    if (!bands.length) return;
+    function hit(band) {
+      if (seen) return;
+      // Re-read, don't trust the value from page load: a cached older site.js on the
+      // visitor's machine may have counted this session already (it used to do this job).
+      try { if (sessionStorage.getItem('khd_view_pricing') === '1') { seen = true; return; } } catch (e) { /* storage blocked */ }
+      seen = true;
+      try { sessionStorage.setItem('khd_view_pricing', '1'); } catch (e) { /* storage blocked */ }
+      window.khdTrack('view_pricing', {
+        method: 'scroll',
+        cta_location: band.getAttribute('data-price-band') || 'inline',
+        page_path: location.pathname
+      });
+    }
+    if (!('IntersectionObserver' in window)) { hit(bands[0]); return; }   // old browser: count the page
+    var timer = null, pending = null;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        // 40 % of the band, or 200 px of it — a price section taller than the phone
+        // screen can never reach 40 %, and that is exactly the case on /apps/.
+        var enough = en.isIntersecting && (en.intersectionRatio >= 0.4 || en.intersectionRect.height >= 200);
+        // 1 s on screen, like saw_* above: a link-scanner that loads and leaves, or a
+        // visitor who scrolls straight past the band, did not read a price.
+        if (enough && !timer) {
+          pending = en.target;
+          timer = setTimeout(function () { hit(pending); io.disconnect(); }, 1000);
+        } else if (!enough && en.target === pending) {
+          clearTimeout(timer); timer = null; pending = null;
+        }
+      });
+    }, { threshold: [0.1, 0.4] });
+    bands.forEach(function (b) { io.observe(b); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchPriceBands); else watchPriceBands();
 
   // form_start / generate_lead come from site.js through khdTrack; watch them to spot a half-filled form.
   var formState = '';
