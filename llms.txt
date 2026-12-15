@@ -11,7 +11,7 @@
 
 ## AI and digital transformation
 
-- [AI and digital transformation consultancy](https://khatibdesigns.com/ai/): readiness and strategy, agents and automation, managed AI operations, governance (ISO/IEC 42001, NIST AI RMF, EU AI Act).
+- [AI agent developer for business automation](https://khatibdesigns.com/ai/): fixed-price AI agents that automate a business workflow (EUR 1,200 pilot, EUR 2,500 workflow in production, EUR 4,000 small app or site), readiness and strategy, managed AI operations, governance (ISO/IEC 42001, NIST AI RMF, EU AI Act).
   - Readiness sprint (3 weeks), Build (6 to 12 weeks), Operate (monthly), Advisory (ongoing). Every engagement is quoted in the client's currency after a free 30-minute call.
 - [AI Governance Starter Kit](https://khatibdesigns.com/ai/governance-kit/): 12 editable templates aligned to ISO/IEC 42001 and the EU AI Act, from €49; the AI use policy is free.
 - [Digital transformation](https://khatibdesigns.com/digital-transformation/)
