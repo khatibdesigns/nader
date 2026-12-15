@@ -485,3 +485,16 @@ html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 {
 .head .cur { margin-top: 14px; }
 span.money.money { display: inline; white-space: nowrap; font-size: inherit; font-weight: inherit; color: inherit; letter-spacing: inherit; margin: 0; padding: 0; border: 0; }
 .facts b span { display: inline; font-size: inherit; color: inherit; }
+
+/* SEO audit 15 Dec 2026: 44px tap targets and no text under 13px on touch screens (inline links in running text are exempt) */
+.pending, .rel__cat, .lang li a small, label small { font-size: 13px; }
+@media (pointer: coarse), (max-width: 720px) {
+  .brand, .lang summary, .link { min-height: 44px; }
+  p .link { min-height: 0; }
+  .foot ul { gap: 0; }
+  .foot ul a, .foot__legal a, .contact-lines a, .idx a, .lang li a, .breadcrumb a, .article-meta a, .more-link .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .lang li a { display: flex; }
+  .breadcrumb { align-items: center; row-gap: 0; }
+  .btn--sm { min-height: 44px; }
+  .contact-lines { gap: 0; }
+}
