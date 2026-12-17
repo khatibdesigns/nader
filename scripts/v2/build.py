@@ -544,6 +544,13 @@ def fmt_date(d, lang):
     return f'{dd} {months[lang][m - 1]} {y}'
 
 
+# Article paths that 301 at the edge (Cloudflare) to another page, one "<path> <target>" per line.
+# They stay out of the blog indexes and the sitemap so we never list a URL that redirects.
+# Remove a line here when its redirect is removed.
+_RF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'redirected.txt')
+REDIRECTED = set(l.split()[0] for l in open(_RF, encoding='utf-8') if l.strip()) if os.path.exists(_RF) else set()
+
+
 def build_blog():
     idx = {}
     for lang, base in (('en', 'blog'), ('ar', 'ar/blog')):
@@ -553,6 +560,8 @@ def build_blog():
             if '<article' not in open(f, encoding='utf-8').read():
                 continue  # redirect stub for a moved article
             a = wrap_article(lang, slug, f)
+            if PREFIX[lang] + '/blog/' + slug + '/' in REDIRECTED:
+                continue
             a2 = read_article(f)
             items.append(dict(slug=slug, title=re.sub(r'<[^>]+>', '', a2['h1'] or a2['title']), desc=a2['desc'], date=a2['date'], cat=a2['cat']))
         items.sort(key=lambda x: (x['date'], x['slug']), reverse=True)
@@ -565,9 +574,9 @@ def build_blog():
 def write_blog_index(lang, items, has_other=True):
     s = T[lang]
     path = PREFIX[lang] + '/blog/'
-    title = 'Insights · Khatib Designs' if lang == 'en' else 'مقالات · خطيب ديزاينز'
-    desc = ('Practical writing on AI, digital transformation and building software: costs, timelines, governance and what works in production.'
-            if lang == 'en' else 'مقالات عملية عن الذكاء الاصطناعي والتحول الرقمي وبناء البرمجيات: التكلفة والمدة والحوكمة وما ينجح فعلاً.')
+    title = 'Insights on AI, App Costs and Governance · Khatib Designs' if lang == 'en' else 'مقالات الذكاء الاصطناعي والتطبيقات · خطيب ديزاينز'
+    desc = ('Practical articles by Nader Alkhatib on AI automation, app costs, project timelines and governance for GCC and global teams, based on projects delivered.'
+            if lang == 'en' else 'مقالات عملية من نادر الخطيب عن أتمتة الذكاء الاصطناعي وتكلفة التطبيقات والجدول الزمني والحوكمة للشركات في الخليج وحول العالم.')
     h1 = 'Insights.' if lang == 'en' else 'مقالات.'
     deck = ('Notes from the work: what AI and software cost, how long they take, and how to run them well.'
             if lang == 'en' else 'ملاحظات من واقع العمل: كم تكلّف مشاريع الذكاء الاصطناعي والبرمجيات، وكم تستغرق، وكيف تُدار جيداً.')
@@ -627,6 +636,8 @@ def build_sitemap(extra=()):
                     urls.append(SITE + PREFIX[l] + route)
     seen, out = set(), []
     for u in urls:
+        if u[len(SITE):] in REDIRECTED:
+            continue
         if u not in seen:
             seen.add(u); out.append(u)
     today = date.today().isoformat()
