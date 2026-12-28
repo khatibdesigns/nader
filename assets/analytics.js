@@ -153,6 +153,17 @@
   // delegated lead-event tracking (mark these as "key events" in GA4)
   document.addEventListener('click', function (e) {
     var t = e.target;
+    // Buttons that name their own event in the markup, e.g. the "Book a call" under each
+    // pricing block: data-cta-event="cta_book_click" data-cta-location="<page>".
+    var named = t.closest && t.closest('[data-cta-event]');
+    if (named) {
+      var ev = named.getAttribute('data-cta-event');
+      if (/^[a-z_]{3,40}$/.test(ev)) window.khdTrack(ev, {
+        transport_type: 'beacon',
+        location: named.getAttribute('data-cta-location') || location.pathname,
+        link_url: named.getAttribute('href') });
+      return;
+    }
     // First, before wa.me: book-call CTAs open /book/ (Calendly) now, but the booking dock
     // sits beside a WhatsApp link, so the specific test must win before the generic one.
     var book = t.closest && t.closest('[data-cta="book-call"]');
